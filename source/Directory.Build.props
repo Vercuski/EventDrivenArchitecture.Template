@@ -24,13 +24,17 @@
   </PropertyGroup>
   <!--#if (false) -->
   <!--
-    Template source only: `dotnet new` removes this block. The Database option is written as #if blocks. Here the
-    same name is a compile constant, so the source builds and tests as any one engine:
-      dotnet test source/Event-Driven-Architecture.slnx -p:TemplateDatabase=PostgreSql      (or SqlServer, MySql)
+    Template source only: `dotnet new` removes this block. The options are written as #if blocks. Here the same
+    names are compile constants, so the source builds and tests as any one combination:
+      dotnet test source/Event-Driven-Architecture.slnx -p:TemplateDatabase=PostgreSql
+    TemplateDatabase: SqlServer | PostgreSql | MySql      TemplateQueue: RabbitMQ | AzureServiceBus (for the AppHost)
+    TemplateAspire: true | false (the AppHost and ServiceDefaults always build; this sets whether the service uses them)
   -->
   <PropertyGroup>
     <TemplateDatabase Condition="'$(TemplateDatabase)' == ''">SqlServer</TemplateDatabase>
-    <DefineConstants>$(DefineConstants);Has$(TemplateDatabase)</DefineConstants>
+    <TemplateQueue Condition="'$(TemplateQueue)' == ''">RabbitMQ</TemplateQueue>
+    <DefineConstants>$(DefineConstants);Has$(TemplateDatabase);Has$(TemplateQueue)</DefineConstants>
+    <DefineConstants Condition="'$(TemplateAspire)' != 'false'">$(DefineConstants);IncludeAspire</DefineConstants>
   </PropertyGroup>
   <!--#endif -->
 </Project>

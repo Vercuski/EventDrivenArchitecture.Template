@@ -1,4 +1,5 @@
-# Packs the `dotnet new` template, then generates a solution for each case and checks it: see template/verify-template.sh.
+# Packs the `dotnet new` template, then generates a solution for each case and checks it: see
+# template/verify-template.sh, and template/smoke-aspire.sh for the ones that Aspire starts.
 # Nothing is published.
 name: Template
 
@@ -55,6 +56,8 @@ jobs:
         include:
           - { case: defaults, name: Acme.Verify, options: '' }
           - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus' }
+          - { case: aspire-postgresql, name: Acme.Verify, options: '--aspire --database PostgreSql' }
+          - { case: aspire-sqlserver-azureservicebus, name: My-Shop, options: '--aspire --queue AzureServiceBus' }
           # A name that is not a valid namespace.
           - { case: mysql, name: My-Shop, options: '--database MySql' }
     steps:
@@ -87,3 +90,47 @@ jobs:
         env:
           VERIFY_NAME: ${{ matrix.name }}
         run: template/verify-template.sh ${{ matrix.case }} ${{ matrix.options }}
+
+  aspire:
+    name: Start Aspire (${{ matrix.case }})
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { case: defaults, options: '' }
+          - { case: postgresql-azureservicebus, options: '--database PostgreSql --queue AzureServiceBus' }
+          - { case: mysql, options: '--database MySql' }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: template-package
+          path: artifacts
+
+      # Docker Hub's anonymous pull limit can fail a run, so pull through Google's public mirror first.
+      - name: Use mirror.gcr.io for Docker Hub pulls
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" | sudo tee "$config" >/dev/null
+          sudo systemctl restart docker
+
+      - name: Install the template and tools
+        run: |
+          dotnet new install artifacts/*.nupkg
+          dotnet tool install --global Aspire.Cli --version 17.0.2
+          dotnet tool install --global dotnet-ef --version 11.0.1
+
+      - name: Start and check
+        run: template/smoke-aspire.sh ${{ matrix.case }} ${{ matrix.options }}

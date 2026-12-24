@@ -14,9 +14,11 @@ dotnet new eda -n MyCompany.Orders
 |--------|---------|---------|
 | Queue (`--queue`, `-q`) | `RabbitMQ`, `AzureServiceBus` | `RabbitMQ` |
 | Database (`--database`, `-db`) | `SqlServer`, `PostgreSql`, `MySql` | `SqlServer` |
+| Aspire (`--aspire`) | `true`, `false` | `false` |
 
 The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
-without changing code. The database option leaves the other engines out.
+without changing code. The database option leaves the other engines out. On MySQL, the database's name may contain only
+letters, digits and underscores.
 
 ## What it does
 
@@ -71,6 +73,25 @@ RabbitMQ's own page is at http://localhost:15672 (`guest` / `guest`).
 With `--queue AzureServiceBus`, `compose.yaml` runs Microsoft's
 [emulator](https://github.com/Azure/azure-service-bus-emulator-installer/blob/main/EMULATOR_EULA.txt), whose license you
 accept by starting it.
+
+### Run it with Aspire
+
+With `--aspire`, one command starts the database, the queue and the service, and opens a dashboard with their logs,
+metrics and traces. One trace shows a request and every event it caused.
+
+```bash
+dotnet run --project MyCompany.Orders.AppHost
+```
+
+The database starts without tables, and keeps its data between runs. Copy `ConnectionStrings__Database` from the `api`
+resource's environment variables in the dashboard, and create the tables with it:
+
+```bash
+dotnet ef migrations add Initial -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api -o Persistence/Migrations
+dotnet ef database update -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api --connection "<connection string>"
+```
+
+Outside Aspire, set `OTEL_EXPORTER_OTLP_ENDPOINT` to send the same telemetry to any OpenTelemetry collector.
 
 ## What you can rely on
 
@@ -151,6 +172,7 @@ To check a generated solution:
 ```bash
 dotnet new install ./source --force
 template/verify-template.sh postgresql --database PostgreSql
+template/smoke-aspire.sh postgresql --database PostgreSql      # starts it with Aspire
 ```
 
 ## License

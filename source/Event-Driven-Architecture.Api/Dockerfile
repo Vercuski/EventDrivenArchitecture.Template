@@ -28,6 +28,9 @@ COPY ["Event-Driven-Architecture.Api/Event-Driven-Architecture.Api.csproj", "Eve
 COPY ["Event-Driven-Architecture.Infrastructure/Event-Driven-Architecture.Infrastructure.csproj", "Event-Driven-Architecture.Infrastructure/"]
 COPY ["Event-Driven-Architecture.Contracts/Event-Driven-Architecture.Contracts.csproj", "Event-Driven-Architecture.Contracts/"]
 COPY ["Event-Driven-Architecture.Domain/Event-Driven-Architecture.Domain.csproj", "Event-Driven-Architecture.Domain/"]
+#if (IncludeAspire)
+COPY ["Event-Driven-Architecture.ServiceDefaults/Event-Driven-Architecture.ServiceDefaults.csproj", "Event-Driven-Architecture.ServiceDefaults/"]
+#endif
 RUN dotnet restore "./Event-Driven-Architecture.Api/Event-Driven-Architecture.Api.csproj"
 COPY . .
 WORKDIR "/src/Event-Driven-Architecture.Api"
