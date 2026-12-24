@@ -1,0 +1,185 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Scott Vercuski",
+  "classifications": [
+    "Web",
+    "API",
+    "Event-Driven Architecture",
+    "Messaging"
+  ],
+  "identity": "Vercuski.EventDriven.Solution",
+  "groupIdentity": "Vercuski.EventDriven",
+  "name": "Event-Driven Architecture Solution",
+  "description": "A .NET 11 service that publishes and handles events through a swappable queue (RabbitMQ or Azure Service Bus), with an outbox, retries and dead letters, organized as vertical slices, on SQL Server, PostgreSQL or MySQL.",
+  "shortName": [
+    "eda",
+    "event-driven"
+  ],
+  "sourceName": "Event-Driven-Architecture",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution",
+    "editorTreatAs": "solution"
+  },
+  "symbols": {
+    "Queue": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "RabbitMQ",
+      "displayName": "Queue",
+      "description": "The queue the service is configured for. The solution contains both providers, so you can switch later in appsettings.json.",
+      "choices": [
+        {
+          "choice": "RabbitMQ",
+          "displayName": "RabbitMQ",
+          "description": "Runs locally in a container."
+        },
+        {
+          "choice": "AzureServiceBus",
+          "displayName": "Azure Service Bus",
+          "description": "Needs the Standard tier or higher. Runs locally on Microsoft's emulator."
+        }
+      ]
+    },
+    "Database": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "SqlServer",
+      "displayName": "Database engine",
+      "description": "The database that holds the service's data and its outbox. Only that engine's packages are referenced.",
+      "choices": [
+        {
+          "choice": "SqlServer",
+          "displayName": "Microsoft SQL Server",
+          "description": "Microsoft.EntityFrameworkCore.SqlServer"
+        },
+        {
+          "choice": "PostgreSql",
+          "displayName": "PostgreSQL",
+          "description": "Npgsql.EntityFrameworkCore.PostgreSQL"
+        },
+        {
+          "choice": "MySql",
+          "displayName": "MySQL",
+          "description": "Microting.EntityFrameworkCore.MySql"
+        }
+      ]
+    },
+    "HttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 5000,
+        "high": 5300
+      },
+      "replaces": "5210"
+    },
+    "HttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 7000,
+        "high": 7300
+      },
+      "replaces": "7033"
+    },
+    "HasAzureServiceBus": {
+      "type": "computed",
+      "value": "(Queue == \"AzureServiceBus\")"
+    },
+    "HasSqlServer": {
+      "type": "computed",
+      "value": "(Database == \"SqlServer\")"
+    },
+    "HasPostgreSql": {
+      "type": "computed",
+      "value": "(Database == \"PostgreSql\")"
+    },
+    "HasMySql": {
+      "type": "computed",
+      "value": "(Database == \"MySql\")"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "**/[Bb]in/**",
+            "**/[Oo]bj/**",
+            "**/.vs/**",
+            "**/*.user",
+            "**/TestResults/**",
+            "**/CoverageReports/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "SpecialCustomOperations": {
+    "compose.yaml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        },
+        {
+          "type": "replacement",
+          "configuration": {
+            "original": "#~",
+            "replacement": ""
+          }
+        }
+      ]
+    },
+    "**/appsettings*.json": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "//#if"
+            ],
+            "else": [
+              "//#else"
+            ],
+            "elseif": [
+              "//#elseif"
+            ],
+            "endif": [
+              "//#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        },
+        {
+          "type": "replacement",
+          "configuration": {
+            "original": "//~",
+            "replacement": ""
+          }
+        }
+      ]
+    }
+  },
+  "postActions": []
+}

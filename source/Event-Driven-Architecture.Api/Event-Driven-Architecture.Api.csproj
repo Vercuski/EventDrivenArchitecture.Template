@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <!-- Lets `dotnet ef` use this project as the startup project for migrations. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Event-Driven-Architecture.Contracts\Event-Driven-Architecture.Contracts.csproj" />
+    <ProjectReference Include="..\Event-Driven-Architecture.Domain\Event-Driven-Architecture.Domain.csproj" />
+    <ProjectReference Include="..\Event-Driven-Architecture.Infrastructure\Event-Driven-Architecture.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

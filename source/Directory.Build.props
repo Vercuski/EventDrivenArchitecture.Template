@@ -22,4 +22,15 @@
   <PropertyGroup Condition="!Exists('$(MSBuildThisFileDirectory).git') And !Exists('$(MSBuildThisFileDirectory)../.git')">
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MINVER1001</MSBuildWarningsAsMessages>
   </PropertyGroup>
+  <!--#if (false) -->
+  <!--
+    Template source only: `dotnet new` removes this block. The Database option is written as #if blocks. Here the
+    same name is a compile constant, so the source builds and tests as any one engine:
+      dotnet test source/Event-Driven-Architecture.slnx -p:TemplateDatabase=PostgreSql      (or SqlServer, MySql)
+  -->
+  <PropertyGroup>
+    <TemplateDatabase Condition="'$(TemplateDatabase)' == ''">SqlServer</TemplateDatabase>
+    <DefineConstants>$(DefineConstants);Has$(TemplateDatabase)</DefineConstants>
+  </PropertyGroup>
+  <!--#endif -->
 </Project>

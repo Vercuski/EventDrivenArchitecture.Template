@@ -1,0 +1,76 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Packs source/ (including source/.template.config) as a `dotnet new` template package.
+      dotnet pack template/Vercuski.EventDriven.Templates.csproj -c Release -o artifacts
+      dotnet new install artifacts/Vercuski.EventDriven.Templates.<version>.nupkg
+      dotnet new eda -n MyCompany.MyProduct
+    Installed template packages also appear in Visual Studio's New Project dialog.
+
+    The package version comes from MinVer, configured in source/Directory.Build.props and imported
+    through template/Directory.Build.props, so the template is versioned from the same git tags as the
+    solution. The UseReleasePackageVersion target below then packs it without a pre-release suffix.
+  -->
+
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Vercuski.EventDriven.Templates</PackageId>
+    <Title>Event-Driven Architecture Solution Template</Title>
+    <Authors>Scott Vercuski</Authors>
+    <Description>A .NET 11 service template that publishes and handles events through a swappable queue: RabbitMQ or Azure Service Bus. Includes an outbox and inbox, retries, dead letters, health checks, correlation IDs and tests against real containers, on SQL Server, PostgreSQL or MySQL.</Description>
+    <PackageTags>dotnet-new;templates;event-driven-architecture;messaging;rabbitmq;azure-service-bus;outbox;wolverine;vertical-slice-architecture</PackageTags>
+    <PackageProjectUrl>https://github.com/Vercuski/EventDrivenArchitecture.Template</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Vercuski/EventDrivenArchitecture.Template</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- The same icon Visual Studio shows in the New Project dialog (source/.template.config/ide.host.json). -->
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <TargetFramework>net11.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Keep dot-files and dot-folders (.template.config, .dockerignore) that pack skips by default. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- NU5128: no lib/ folder is expected for a content-only template package. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\source\**\*"
+             Exclude="..\source\**\bin\**;..\source\**\obj\**;..\source\**\.vs\**;..\source\**\*.user;..\source\**\TestResults\**;..\source\**\CoverageReports\**"
+             PackagePath="content" />
+    <None Include="..\source\.template.config\icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <Compile Remove="**\*" />
+  </ItemGroup>
+
+  <!--
+    The template package is never versioned with a pre-release suffix such as -alpha.0.3. Instead, the
+    commit height becomes a fourth version number on top of the last release tag, so every commit packs
+    a unique version that still sorts below the next release:
+      * A commit tagged v1.4.0 packs as 1.4.0.
+      * The 3rd commit after that tag packs as 1.4.0.3 (MinVer calculates 1.4.1-alpha.0.3), which sorts
+        after 1.4.0 and before the next release, 1.4.1.
+      * With no tags at all, the 3rd commit packs as 0.0.0.3 (MinVer: 0.0.0-alpha.0.3).
+      * Anything else, such as a pre-release tag (v1.5.0-rc.1), packs as Major.Minor.Patch (1.5.0).
+    MinVer bumps the patch for commits after a release tag (but not when there is no tag, where the
+    patch is already 0), so the patch is decremented back to the tagged release's.
+    Solutions generated from the template are unaffected and keep MinVer's normal pre-release versions.
+  -->
+
+  <Target Name="UseReleasePackageVersion" AfterTargets="MinVer">
+    <PropertyGroup>
+      <_MinVerHeightPrefix>alpha.0.</_MinVerHeightPrefix>
+      <_IsHeightBuild>false</_IsHeightBuild>
+      <_IsHeightBuild Condition="$(MinVerPreRelease.StartsWith('$(_MinVerHeightPrefix)'))">true</_IsHeightBuild>
+      <_ReleasePatch>$(MinVerPatch)</_ReleasePatch>
+      <_ReleasePatch Condition="'$(_IsHeightBuild)' == 'true' And $(MinVerPatch) &gt; 0">$([MSBuild]::Subtract($(MinVerPatch), 1))</_ReleasePatch>
+      <Version>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch)</Version>
+      <Version Condition="'$(_IsHeightBuild)' == 'true'">$(MinVerMajor).$(MinVerMinor).$(_ReleasePatch).$(MinVerPreRelease.Substring($(_MinVerHeightPrefix.Length)))</Version>
+      <PackageVersion>$(Version)</PackageVersion>
+    </PropertyGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <!--#if (HasSqlServer) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="WolverineFx.SqlServer" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="WolverineFx.Postgresql" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" />
+    <PackageReference Include="WolverineFx.MySql" />
+    <!--#endif -->
+  </ItemGroup>
+
+  <!-- One package per queue provider in Messaging/Providers. Remove the ones you don't use. -->
+  <ItemGroup>
+    <PackageReference Include="WolverineFx.AzureServiceBus" />
+    <PackageReference Include="WolverineFx.RabbitMQ" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Event-Driven-Architecture.Domain\Event-Driven-Architecture.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Event-Driven-Architecture.Tests" />
+  </ItemGroup>
+
+</Project>

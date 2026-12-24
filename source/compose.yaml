@@ -1,17 +1,74 @@
 # The database and queue for local development:
-#   SQL_PASSWORD='<a strong password>' docker compose up --detach --wait
+#   DB_PASSWORD='<a strong password>' docker compose up --detach --wait
 services:
+#if (HasPostgreSql)
+#~  database:
+#~    image: postgres:17
+#~    environment:
+#~      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+#~    ports: ["127.0.0.1:5432:5432"]
+#~    healthcheck:
+#~      test: pg_isready --username postgres
+#~      interval: 5s
+#~      retries: 20
+#elseif (HasMySql)
+#~  database:
+#~    image: mysql:8.4
+#~    environment:
+#~      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+#~    ports: ["127.0.0.1:3306:3306"]
+#~    healthcheck:
+#~      # Over TCP, because the server that initializes the database listens only on a socket.
+#~      test: mysqladmin ping --host=127.0.0.1 --user=root --password="$$MYSQL_ROOT_PASSWORD"
+#~      interval: 5s
+#~      retries: 20
+#else
   database:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD to at least 8 characters, with upper case, lower case and digits}
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD to at least 8 characters, with upper case, lower case and digits}
     ports: ["127.0.0.1:1433:1433"]
     healthcheck:
       test: /opt/mssql-tools18/bin/sqlcmd -C -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1"
       interval: 5s
       retries: 20
+#endif
 
+#if (HasAzureServiceBus)
+#~  # Microsoft's Azure Service Bus emulator, and the SQL Server it keeps its messages in. ACCEPT_EULA accepts the
+#~  # licenses of both: https://github.com/Azure/azure-service-bus-emulator-installer/blob/main/EMULATOR_EULA.txt
+#~  queue:
+#~    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+#~    environment:
+#~      ACCEPT_EULA: "Y"
+#~      SQL_SERVER: queue-database
+#~      MSSQL_SA_PASSWORD: &queue-password Emulator-only-1
+#~    ports: ["127.0.0.1:5672:5672", "127.0.0.1:5300:5300"]
+#~    depends_on:
+#~      queue-database: { condition: service_healthy }
+#~
+#~  # The emulator needs about 30 seconds to warm up and its image has no shell to check it with, so this container
+#~  # checks it. That makes `docker compose up --wait` wait until the queue can be used.
+#~  queue-ready:
+#~    image: busybox:1.37
+#~    command: sleep infinity
+#~    init: true
+#~    healthcheck:
+#~      test: wget --quiet --output-document=- http://queue:5300/health
+#~      interval: 3s
+#~      retries: 40
+#~
+#~  queue-database:
+#~    image: mcr.microsoft.com/mssql/server:2022-latest
+#~    environment:
+#~      ACCEPT_EULA: "Y"
+#~      MSSQL_SA_PASSWORD: *queue-password
+#~    healthcheck:
+#~      test: /opt/mssql-tools18/bin/sqlcmd -C -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1"
+#~      interval: 5s
+#~      retries: 20
+#else
   queue:
     image: rabbitmq:4-management-alpine
     # The management page is at http://localhost:15672 (guest / guest).
@@ -20,3 +77,4 @@ services:
       test: rabbitmq-diagnostics --quiet check_port_connectivity
       interval: 5s
       retries: 20
+#endif
