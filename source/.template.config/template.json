@@ -76,6 +76,32 @@
       "displayName": "Aspire",
       "description": "Include an Aspire AppHost, which starts the database, the queue and the service together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
     },
+    "ci": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "none",
+      "displayName": "CI/CD",
+      "description": "Add a build and deployment pipeline.",
+      "choices": [
+        {
+          "choice": "none",
+          "displayName": "None",
+          "description": "No pipeline."
+        },
+        {
+          "choice": "github",
+          "displayName": "GitHub Actions",
+          "description": "A GitHub Actions pipeline using the Software Factory's reusable workflows (build, tests, coverage, audit, CodeQL, a scanned and attested image in GitHub Container Registry, and a Docker Compose deployment to staging and production with rollback), and a compose file for the service, its database and RabbitMQ."
+        }
+      ]
+    },
+    "codeql": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "CodeQL",
+      "description": "Run the CodeQL scan in the generated pipeline (with --ci github). Private repositories need GitHub Advanced Security for it."
+    },
     "HttpPort": {
       "type": "generated",
       "generator": "port",
@@ -184,6 +210,13 @@
             "Event-Driven-Architecture.AppHost/**",
             "Event-Driven-Architecture.ServiceDefaults/**"
           ]
+        },
+        {
+          "condition": "(ci != \"github\")",
+          "exclude": [
+            ".github/**",
+            "deploy/**"
+          ]
         }
       ]
     }
@@ -252,6 +285,54 @@
       ]
     },
     "**/Dockerfile": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
+    "deploy/**": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
+    ".github/workflows/*.yml": {
       "operations": [
         {
           "type": "conditional",

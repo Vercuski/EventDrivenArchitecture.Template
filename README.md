@@ -15,6 +15,8 @@ dotnet new eda -n MyCompany.Orders
 | Queue (`--queue`, `-q`) | `RabbitMQ`, `AzureServiceBus` | `RabbitMQ` |
 | Database (`--database`, `-db`) | `SqlServer`, `PostgreSql`, `MySql` | `SqlServer` |
 | Aspire (`--aspire`) | `true`, `false` | `false` |
+| CI/CD (`--ci`) | `none`, `github` | `none` |
+| CodeQL (`--codeql`), with `--ci github` | `true`, `false` | `true` |
 
 The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
 without changing code. The database option leaves the other engines out. On MySQL, the database's name may contain only
@@ -161,6 +163,23 @@ downloads about 3 GB of images.
 
 The version comes from git tags such as `v1.0.0`, through [MinVer](https://github.com/adamralph/minver).
 
+## Build and deploy with GitHub Actions
+
+`--ci github` adds a pipeline built from the [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s reusable
+workflows, pinned to one release:
+
+| When | What runs |
+|------|-----------|
+| Pull request | Build, all tests with coverage, a check for vulnerable packages, CodeQL, and a scan of the service's image |
+| Push to `main` | The same, then the image is published to GitHub Container Registry and deployed to staging |
+| Tag `v1.2.3` | The same, then production once a reviewer approves |
+
+It deploys over SSH to a Docker host that you provide, with `deploy/docker-compose.yml`: the service, its database and
+RabbitMQ. With `--queue AzureServiceBus` it uses your own namespace instead of RabbitMQ. A deployment that doesn't become
+healthy is rolled back. `deploy/README.md` lists the secrets and the setup.
+
+CodeQL needs GitHub Advanced Security on a private repository. Use `--codeql false` without it.
+
 ## Work on the template
 
 `source/` is the template and also a working solution, so you can open, run and test it as it is. It uses SQL Server
@@ -174,6 +193,8 @@ dotnet new install ./source --force
 template/verify-template.sh postgresql --database PostgreSql
 template/smoke-aspire.sh postgresql --database PostgreSql      # starts it with Aspire
 ```
+
+Checking `--ci github` needs [actionlint](https://github.com/rhysd/actionlint).
 
 ## License
 

@@ -32,6 +32,26 @@
         "text": "Include an Aspire AppHost, which starts the database, the queue and the service together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
       },
       "isVisible": true
+    },
+    {
+      "id": "ci",
+      "name": {
+        "text": "CI/CD"
+      },
+      "description": {
+        "text": "Add a build and deployment pipeline."
+      },
+      "isVisible": true
+    },
+    {
+      "id": "codeql",
+      "name": {
+        "text": "CodeQL"
+      },
+      "description": {
+        "text": "Run the CodeQL scan in the generated pipeline (with --ci github). Private repositories need GitHub Advanced Security for it."
+      },
+      "isVisible": true
     }
   ]
 }

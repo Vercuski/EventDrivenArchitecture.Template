@@ -12,6 +12,14 @@
     "IncludeAspire": {
       "longName": "aspire",
       "shortName": ""
+    },
+    "ci": {
+      "longName": "ci",
+      "shortName": ""
+    },
+    "codeql": {
+      "longName": "codeql",
+      "shortName": ""
     }
   }
 }
