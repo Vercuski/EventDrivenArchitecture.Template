@@ -13,3 +13,18 @@ csharp_style_namespace_declarations = file_scoped:warning
 [*.{csproj,props,slnx,json,yml}]
 indent_style = space
 indent_size = 2
+#if (SourceGenerators)
+
+# Architecture rules for the Vercuski.BuildingBlocks.Analyzers package, which reports them as you type. The architecture
+# tests check the same rules, and dependencies the analyzers can't see, against the compiled assemblies.
+[*.cs]
+# Dependencies point inwards. Contracts and Domain don't know each other.
+vbb_layers = Contracts | Domain > Infrastructure > Api
+# Only Infrastructure knows the messaging library and the brokers.
+vbb_forbidden_namespaces = Domain: Microsoft.EntityFrameworkCore | Microsoft.AspNetCore | Wolverine | JasperFx | RabbitMQ | Azure, Api: Wolverine | JasperFx | RabbitMQ | Azure
+# Features talk to each other through events only.
+vbb_slices_namespace = Features
+vbb_sealed_types = IEndpoint, ISliceHandler, IEventHandler, Entity
+vbb_required_namespaces = IEndpoint: Features, ISliceHandler: Features, IEventHandler: Features
+vbb_required_suffixes = IEndpoint: Endpoint, ISliceHandler: Handler, IEventHandler: Handler, AbstractValidator: Validator
+#endif

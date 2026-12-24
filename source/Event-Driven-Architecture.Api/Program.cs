@@ -22,7 +22,11 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+#if (SourceGenerators)
+builder.Services.AddSlices();
+#else
 builder.Services.AddSlices(typeof(Program).Assembly);
+#endif
 
 var app = builder.Build();
 

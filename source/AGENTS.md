@@ -53,7 +53,12 @@ The unit tests use SQLite. The flow tests start a real database, and both queues
 | `Event-Driven-Architecture.ServiceDefaults` | OpenTelemetry, service discovery, HTTP resilience | nothing else in the solution |
 <!--#endif -->
 
+<!--#if (SourceGenerators) -->
+The VBB analyzers (configured in `.editorconfig`) report violations when you build, and the architecture tests in
+`Event-Driven-Architecture.Tests/ArchitectureTests/` check the compiled assemblies.
+<!--#else -->
 The architecture tests in `Event-Driven-Architecture.Tests/ArchitectureTests/` enforce this.
+<!--#endif -->
 <!--#if (SharedPackages) -->
 
 The `Entity<TId>` base class, correlation IDs, health check responses and version reporting come from the
@@ -95,7 +100,7 @@ An event says that something happened, in the past tense (`OrderPlaced`). It is 
   - **An event:** only a `Handler : IEventHandler<TEvent>`. See
     `Event-Driven-Architecture.Api/Features/Inventory/ReserveStock.cs`.
 
-  Handlers and endpoints are `sealed` and are found by reflection: nothing to register by hand.
+  Handlers and endpoints are `sealed` and are found automatically: nothing to register by hand.
 - **A new event** is a `sealed record` in `Event-Driven-Architecture.Contracts/<Feature>/`, with a line in
   `Event-Driven-Architecture.Api/EventCatalogRegistration.cs`. An event from another service needs both too, with the name
   that service publishes it under.
@@ -117,6 +122,23 @@ An event says that something happened, in the past tense (`OrderPlaced`). It is 
 
 Namespaces follow folders: `Event_Driven_Architecture.Api.Features.<Feature>`.
 
+<!--#if (SourceGenerators) -->
+## Architecture rules (VBB)
+
+Warnings are errors. **Fix the code, never suppress a rule** or change the `vbb_*` settings in `.editorconfig` to make a
+finding go away. The `factory` MCP server's `explain_rule` tool explains each rule.
+
+| Rule | What it checks |
+| --- | --- |
+| VBB0001 | `AddSlices`, which the source generator writes, has the wrong shape |
+| VBB1001 | A layer depends on an outer layer |
+| VBB1002 | A layer uses a forbidden library, such as EF Core in the Domain or the messaging library in a slice |
+| VBB1003 | A feature uses another feature's types |
+| VBB1004 | An endpoint, handler or entity is not sealed |
+| VBB1005 | An endpoint or handler is outside `Features` |
+| VBB1006 | An endpoint, handler or validator lacks its suffix |
+
+<!--#endif -->
 ## Testing expectations
 
 - Every handler gets a unit test in `Event-Driven-Architecture.Tests/UnitTests/`, with SQLite and `RecordingEventBus`, which
@@ -138,7 +160,11 @@ secrets. Do not edit the pinned release in the pipeline's `uses:` lines as part 
 
 ## Definition of done
 
+<!--#if (SourceGenerators) -->
+1. `dotnet build` succeeds with 0 warnings and no VBB findings.
+<!--#else -->
 1. `dotnet build` succeeds with 0 warnings.
+<!--#endif -->
 2. `dotnet test` passes, including the new tests. Without Docker, run the fast tests and say that the flow tests did not run.
 3. The change follows the rules above.
 4. Public types and members have XML documentation comments, like the code around them.

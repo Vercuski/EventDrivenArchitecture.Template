@@ -55,8 +55,8 @@ jobs:
       matrix:
         include:
           - { case: defaults, name: Acme.Verify, options: '' }
-          - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus --ci github --agents claude' }
-          - { case: aspire-postgresql, name: Acme.Verify, options: '--aspire --database PostgreSql --agents generic --shared-packages' }
+          - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus --ci github --agents claude --source-generators' }
+          - { case: aspire-postgresql, name: Acme.Verify, options: '--aspire --database PostgreSql --agents generic --shared-packages --source-generators' }
           - { case: aspire-sqlserver-azureservicebus, name: My-Shop, options: '--aspire --queue AzureServiceBus --ci github' }
           # A name that is not a valid namespace.
           - { case: mysql, name: My-Shop, options: '--database MySql --ci github --codeql false --agents claude --shared-packages' }

@@ -17,6 +17,12 @@
     <PackageVersion Include="Vercuski.BuildingBlocks.Domain" Version="0.1.0" />
   </ItemGroup>
   <!--#endif -->
+  <!--#if (SourceGenerators) -->
+  <ItemGroup Label="Source generators and analyzers">
+    <PackageVersion Include="Vercuski.BuildingBlocks.Analyzers" Version="0.2.0" />
+    <PackageVersion Include="Vercuski.BuildingBlocks.Generators" Version="0.2.0" />
+  </ItemGroup>
+  <!--#endif -->
   <ItemGroup Label="Data access">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <!--#if (HasSqlServer) -->

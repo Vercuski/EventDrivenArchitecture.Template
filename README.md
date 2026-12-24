@@ -19,6 +19,7 @@ dotnet new eda -n MyCompany.Orders
 | CodeQL (`--codeql`), with `--ci github` | `true`, `false` | `true` |
 | Coding agent files (`--agents`) | `none`, `generic`, `claude` | `none` |
 | Shared packages (`--shared-packages`) | `true`, `false` | `false` |
+| Source generators and analyzers (`--source-generators`) | `true`, `false` | `false` |
 
 The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
 without changing code. The database option leaves the other engines out. On MySQL, the database's name may contain only
@@ -190,6 +191,17 @@ check responses and version reporting come from the Software Factory's
 [`Vercuski.BuildingBlocks.*`](https://www.nuget.org/packages?q=Vercuski.BuildingBlocks) packages instead. Fixes to them
 then arrive as package updates. The messaging code always stays in the solution, so you can change it.
 
+## Use the source generators and analyzers
+
+With `--source-generators`:
+
+- Your editor and the build report architecture violations, such as a slice that uses the messaging library or another
+  feature's types. The rules are in `.editorconfig`.
+- Endpoints, request handlers and validators are registered by code written at compile time. Event handlers are still found
+  at startup, because the service also needs their event types to subscribe to the queue.
+
+Both come from the Software Factory's `Vercuski.BuildingBlocks.Analyzers` and `Vercuski.BuildingBlocks.Generators` packages.
+
 ## Work with coding agents
 
 `--agents` adds instructions that match the options you chose:
@@ -197,7 +209,8 @@ then arrive as package updates. The messaging code always stays in the solution,
 - `generic` adds `AGENTS.md`, which most coding agents read, with the layers, the rules for events, the commands and the
   definition of done. It also adds `.mcp.json`, which starts the
   [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s MCP server, so an agent can build and test the service.
-- `claude` also adds `CLAUDE.md` and skills for Claude Code: `add-feature-slice`, `add-event` and `add-ef-migration`.
+- `claude` also adds `CLAUDE.md` and skills for Claude Code: `add-feature-slice`, `add-event` and `add-ef-migration`,
+  and `fix-analyzer-findings` with `--source-generators`.
 
 ## Work on the template
 
