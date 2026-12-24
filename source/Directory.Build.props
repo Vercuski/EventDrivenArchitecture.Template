@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- A project uses only the projects it references itself, so a layer can't be reached by accident. -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+  <!--
+    Semantic versioning via MinVer (https://github.com/adamralph/minver): the version comes from git tags such
+    as v1.4.0, so there are no version numbers to edit. Builds without git history (Docker) pass
+    -p:MinVerVersionOverride=1.4.0, or APP_VERSION for the Dockerfile.
+  -->
+  <PropertyGroup>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- A solution that isn't in a git repository yet builds as 0.0.0-alpha.0 instead of failing on MinVer's warning. -->
+  <PropertyGroup Condition="!Exists('$(MSBuildThisFileDirectory).git') And !Exists('$(MSBuildThisFileDirectory)../.git')">
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MINVER1001</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+</Project>
