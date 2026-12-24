@@ -11,6 +11,12 @@
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
   </ItemGroup>
+  <!--#if (SharedPackages) -->
+  <ItemGroup Label="Shared packages">
+    <PackageVersion Include="Vercuski.BuildingBlocks.AspNetCore" Version="0.1.0" />
+    <PackageVersion Include="Vercuski.BuildingBlocks.Domain" Version="0.1.0" />
+  </ItemGroup>
+  <!--#endif -->
   <ItemGroup Label="Data access">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <!--#if (HasSqlServer) -->

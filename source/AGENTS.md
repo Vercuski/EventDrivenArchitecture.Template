@@ -54,6 +54,12 @@ The unit tests use SQLite. The flow tests start a real database, and both queues
 <!--#endif -->
 
 The architecture tests in `Event-Driven-Architecture.Tests/ArchitectureTests/` enforce this.
+<!--#if (SharedPackages) -->
+
+The `Entity<TId>` base class, correlation IDs, health check responses and version reporting come from the
+`Vercuski.BuildingBlocks.*` packages (see `Directory.Packages.props`), not from code in this solution. Use them; do not
+copy their code in.
+<!--#endif -->
 
 ## Events
 
@@ -93,8 +99,13 @@ An event says that something happened, in the past tense (`OrderPlaced`). It is 
 - **A new event** is a `sealed record` in `Event-Driven-Architecture.Contracts/<Feature>/`, with a line in
   `Event-Driven-Architecture.Api/EventCatalogRegistration.cs`. An event from another service needs both too, with the name
   that service publishes it under.
-- **A new entity** goes in `Event-Driven-Architecture.Domain/Entities/`: `sealed`, derived from `Entity`, with a private
-  constructor, a static factory that sets the `Guid.CreateVersion7()` id, and `const` maximum lengths that its mapping and
+- **A new entity** goes in `Event-Driven-Architecture.Domain/Entities/`: `sealed`, with a private constructor, and
+<!--#if (SharedPackages) -->
+  derived from `Entity<Guid>`. It has a static
+<!--#else -->
+  derived from `Entity`. It has a static
+<!--#endif -->
+  factory that sets the `Guid.CreateVersion7()` id, and `const` maximum lengths that its mapping and
   the validators reuse. Map it in `Event-Driven-Architecture.Infrastructure/Persistence/Configurations/`, and add its
   `DbSet` to `Event-Driven-Architecture.Infrastructure/Persistence/AppDbContext.cs`.
 <!--#if (agents == "claude") -->

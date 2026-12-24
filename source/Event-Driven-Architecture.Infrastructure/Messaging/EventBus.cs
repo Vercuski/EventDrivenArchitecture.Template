@@ -1,5 +1,9 @@
 using Event_Driven_Architecture.Domain.Messaging;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+#else
 using Event_Driven_Architecture.Infrastructure.Correlation;
+#endif
 using Event_Driven_Architecture.Infrastructure.Persistence;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;

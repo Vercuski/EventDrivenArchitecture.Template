@@ -5,10 +5,18 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Reflection;
+#if (!SharedPackages)
 using Event_Driven_Architecture.Infrastructure.Correlation;
 using Event_Driven_Architecture.Infrastructure.HealthChecks;
+#endif
 using Event_Driven_Architecture.Infrastructure.Messaging;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+using Vercuski.BuildingBlocks.AspNetCore.HealthChecks;
+using Vercuski.BuildingBlocks.AspNetCore.Versioning;
+#else
 using Event_Driven_Architecture.Infrastructure.Versioning;
+#endif
 
 namespace Event_Driven_Architecture.Infrastructure;
 
@@ -39,11 +47,19 @@ public static class DependencyInjection
         app.MapHealthChecks("/health/live", new HealthCheckOptions
         {
             Predicate = _ => false,
+#if (SharedPackages)
+            ResponseWriter = HealthCheckResponseWriter.WriteAsync
+#else
             ResponseWriter = HealthCheckConfiguration.WriteResponse
+#endif
         });
         app.MapHealthChecks("/health", new HealthCheckOptions
         {
+#if (SharedPackages)
+            ResponseWriter = HealthCheckResponseWriter.WriteAsync
+#else
             ResponseWriter = HealthCheckConfiguration.WriteResponse
+#endif
         });
         return app;
     }
@@ -85,9 +101,14 @@ public static class DependencyInjection
     {
         builder.AddHealthChecksRegistration();
         builder.AddLoggingRegistration();
+#if (SharedPackages)
+        builder.Services.AddCorrelationId();
+        builder.Services.AddApplicationVersion(handlerAssembly);
+#else
         builder.Services.AddSingleton<CorrelationIdAccessor>();
         builder.Services.AddSingleton(ApplicationVersion.Current);
         builder.Services.AddHostedService<ApplicationVersionLogger>();
+#endif
         builder.AddProblemDetailsRegistration();
         builder.AddMessaging(catalog, handlerAssembly);
         return builder;
@@ -109,6 +130,9 @@ public static class DependencyInjection
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
     private static IHostApplicationBuilder AddHealthChecksRegistration(this IHostApplicationBuilder builder)
     {
+#if (SharedPackages)
+        builder.Services.AddHealthChecks().AddChecksFromAssembly(typeof(DependencyInjection).Assembly, HealthCheckTimeout);
+#else
         var healthCheckBuilder = builder.Services.AddHealthChecks();
         foreach (var healthCheckType in Assembly.GetExecutingAssembly()
             .GetTypes().Where(type => !type.IsAbstract &&
@@ -121,6 +145,7 @@ public static class DependencyInjection
                 tags: null,
                 timeout: HealthCheckTimeout));
         }
+#endif
         return builder;
     }
 

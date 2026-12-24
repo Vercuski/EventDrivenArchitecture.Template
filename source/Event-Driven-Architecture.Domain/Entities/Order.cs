@@ -1,4 +1,8 @@
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Domain;
+#else
 using Event_Driven_Architecture.Domain.Abstractions;
+#endif
 
 namespace Event_Driven_Architecture.Domain.Entities;
 
@@ -6,7 +10,11 @@ namespace Event_Driven_Architecture.Domain.Entities;
 /// Example entity: an order that is confirmed once stock has been reserved for it.
 /// </summary>
 /// <remarks>Replace this type and its slices when you build real features from the template.</remarks>
+#if (SharedPackages)
+public sealed class Order : Entity<Guid>
+#else
 public sealed class Order : Entity
+#endif
 {
     /// <summary>The maximum length of <see cref="Sku"/>, shared by the database mapping and request validation.</summary>
     public const int SkuMaxLength = 64;

@@ -28,6 +28,7 @@
     names are compile constants, so the source builds and tests as any one combination:
       dotnet test source/Event-Driven-Architecture.slnx -p:TemplateDatabase=PostgreSql
     TemplateDatabase: SqlServer | PostgreSql | MySql      TemplateQueue: RabbitMQ | AzureServiceBus (for the AppHost)
+    TemplateSharedPackages: false | true (true uses the Vercuski.BuildingBlocks.* packages)
     TemplateAspire: true | false (the AppHost and ServiceDefaults always build; this sets whether the service uses them)
   -->
   <PropertyGroup>
@@ -35,6 +36,7 @@
     <TemplateQueue Condition="'$(TemplateQueue)' == ''">RabbitMQ</TemplateQueue>
     <DefineConstants>$(DefineConstants);Has$(TemplateDatabase);Has$(TemplateQueue)</DefineConstants>
     <DefineConstants Condition="'$(TemplateAspire)' != 'false'">$(DefineConstants);IncludeAspire</DefineConstants>
+    <DefineConstants Condition="'$(TemplateSharedPackages)' == 'true'">$(DefineConstants);SharedPackages</DefineConstants>
   </PropertyGroup>
   <!--#endif -->
 </Project>

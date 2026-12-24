@@ -126,6 +126,13 @@
         }
       ]
     },
+    "SharedPackages": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Shared packages",
+      "description": "Use the Software Factory's Vercuski.BuildingBlocks.* packages for the entity base class, correlation IDs, health check responses and version reporting, instead of code in the solution. Fixes then arrive as package updates."
+    },
     "HttpPort": {
       "type": "generated",
       "generator": "port",
@@ -254,6 +261,15 @@
           "exclude": [
             "CLAUDE.md",
             ".claude/**"
+          ]
+        },
+        {
+          "condition": "(SharedPackages)",
+          "exclude": [
+            "Event-Driven-Architecture.Domain/Abstractions/**",
+            "Event-Driven-Architecture.Infrastructure/Correlation/**",
+            "Event-Driven-Architecture.Infrastructure/Versioning/**",
+            "Event-Driven-Architecture.Infrastructure/HealthChecks/HealthCheckConfiguration.cs"
           ]
         }
       ]

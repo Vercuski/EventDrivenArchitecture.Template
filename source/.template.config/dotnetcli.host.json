@@ -24,6 +24,10 @@
     "agents": {
       "longName": "agents",
       "shortName": ""
+    },
+    "SharedPackages": {
+      "longName": "shared-packages",
+      "shortName": ""
     }
   }
 }

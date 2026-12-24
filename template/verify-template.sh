@@ -30,8 +30,8 @@ if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|els
 fi
 
 # 2. names
-# (The pipeline of --ci github calls the factory's workflows, and --agents sets up its MCP server.)
-if grep -rniE 'event[-_ ]?driven[-_ ]?architecture|vercuski' . | sed -E 's#Vercuski(/SoftwareFactory|\.Factory\.Mcp)##g' | grep -iE 'event[-_ ]?driven[-_ ]?architecture|vercuski' ; then
+# (--ci, --agents and --shared-packages use the factory's workflows, MCP server and packages.)
+if grep -rniE 'event[-_ ]?driven[-_ ]?architecture|vercuski' . | sed -E 's#Vercuski(/SoftwareFactory|\.Factory\.Mcp|\.BuildingBlocks\.)##g' | grep -iE 'event[-_ ]?driven[-_ ]?architecture|vercuski' ; then
   fail "the template's name or author is left in the output"
 fi
 
@@ -60,6 +60,14 @@ if [ -f .github/workflows/pipeline.yml ]; then
   summary="; pipeline pins $(head -1 <<<"$refs" | sed 's/.*@//'), CodeQL $codeql"
 elif [ -e deploy ] || [ -e .github ]; then
   fail "pipeline files were generated without --ci github"
+fi
+
+# --shared-packages: exactly the solutions generated with it use the packages
+if [[ " $* " == *" --shared-packages "* ]]; then
+  grep -q 'Vercuski.BuildingBlocks.' Directory.Packages.props || fail "the shared packages are not used"
+  [ ! -e "$NAME.Infrastructure/Correlation" ] || fail "code that the shared packages replace was generated"
+elif grep -rq 'Vercuski.BuildingBlocks' .; then
+  fail "the shared packages are used without --shared-packages"
 fi
 
 # --agents: the files name only files, types and skills that exist

@@ -1,7 +1,11 @@
 using Event_Driven_Architecture.Contracts.Inventory;
 using Event_Driven_Architecture.Contracts.Orders;
 using Event_Driven_Architecture.Domain.Messaging;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+#else
 using Event_Driven_Architecture.Infrastructure.Correlation;
+#endif
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
