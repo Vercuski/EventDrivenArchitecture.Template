@@ -55,11 +55,11 @@ jobs:
       matrix:
         include:
           - { case: defaults, name: Acme.Verify, options: '' }
-          - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus' }
+          - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus --ci github' }
           - { case: aspire-postgresql, name: Acme.Verify, options: '--aspire --database PostgreSql' }
-          - { case: aspire-sqlserver-azureservicebus, name: My-Shop, options: '--aspire --queue AzureServiceBus' }
+          - { case: aspire-sqlserver-azureservicebus, name: My-Shop, options: '--aspire --queue AzureServiceBus --ci github' }
           # A name that is not a valid namespace.
-          - { case: mysql, name: My-Shop, options: '--database MySql' }
+          - { case: mysql, name: My-Shop, options: '--database MySql --ci github --codeql false' }
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -85,6 +85,12 @@ jobs:
 
       - name: Install the template
         run: dotnet new install artifacts/*.nupkg
+
+      # Checks the pipeline that --ci github generates.
+      - name: Install actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Generate and check
         env:

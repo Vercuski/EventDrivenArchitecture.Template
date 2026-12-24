@@ -1,0 +1,98 @@
+# Build, test, package and deploy this service with the Software Factory's reusable workflows
+# (https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md).
+#
+#if (codeql)
+#   pull request  -> build, architecture tests, tests with coverage, package audit, CodeQL, and an image built
+#                    and scanned (nothing is pushed or deployed)
+#else
+#   pull request  -> build, architecture tests, tests with coverage, package audit, and an image built and
+#                    scanned (nothing is pushed or deployed)
+#endif
+#   push to main  -> the same, then the image is pushed to GitHub Container Registry and deployed to staging
+#   tag v1.2.3    -> the same, deployed to staging, then to production once a reviewer approves
+#
+# Before the first deployment, create the staging and production environments with their secrets, and set up the
+# Docker hosts: see deploy/README.md.
+#
+# FACTORY VERSION: every `uses:` line below pins the same factory release, v1.2.6. GitHub does not allow a
+# variable there, so change them all together when you move to a newer release.
+name: Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: Vercuski/SoftwareFactory/.github/workflows/dotnet-ci.yml@v1.2.6
+#if (codeql)
+    # CodeQL needs GitHub Advanced Security on a private repository. Without it, add `with: codeql: false`.
+#else
+    with:
+      codeql: false   # turn it on when the repository has GitHub Advanced Security, or is public
+#endif
+    # security-events stays even without CodeQL: GitHub checks the permissions of every job in the called
+    # workflow, including the CodeQL job that codeql: false skips.
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+  container:
+    needs: ci
+    uses: Vercuski/SoftwareFactory/.github/workflows/container.yml@v1.2.6
+    with:
+      project: Event-Driven-Architecture.Api/Event-Driven-Architecture.Api.csproj
+      # Microsoft's chiseled Ubuntu image: only what .NET needs, with no shell, package manager or system tools, so the
+      # vulnerability scan has far less to flag than on the full image. -extra keeps ICU and time zone data. To build
+      # on the full image (with a shell, for docker exec), remove this line.
+      container-family: resolute-chiseled-extra
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+  deploy-staging:
+    needs: container
+    if: needs.container.outputs.pushed == 'true'
+    uses: Vercuski/SoftwareFactory/.github/workflows/deploy-compose.yml@v1.2.6
+    with:
+      environment: staging
+      image-tag: ${{ needs.container.outputs.tag }}
+      compose-file: deploy/docker-compose.yml
+      env: |
+        API_IMAGE=${{ needs.container.outputs.image }}:{tag}
+      # The service's port on the host (API_PORT in deploy/docker-compose.yml). /health includes the database and queue.
+      health-url: http://localhost:8080/health
+      health-timeout: 180
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read
+
+  deploy-production:
+    needs: [container, deploy-staging]
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: Vercuski/SoftwareFactory/.github/workflows/deploy-compose.yml@v1.2.6
+    with:
+      environment: production
+      image-tag: ${{ needs.container.outputs.tag }}
+      compose-file: deploy/docker-compose.yml
+      env: |
+        API_IMAGE=${{ needs.container.outputs.image }}:{tag}
+      health-url: http://localhost:8080/health
+      health-timeout: 180
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read
