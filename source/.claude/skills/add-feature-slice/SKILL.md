@@ -24,7 +24,7 @@ The reference slices are `Event-Driven-Architecture.Api/Features/Orders/PlaceOrd
 3. **Does anything else care that it happened?** Publish an event: follow the `add-event` skill. Never call another
    feature's code.
 4. **New data?** Add or change the entity, then follow the `add-ef-migration` skill.
-5. **Do not register anything.** The handler and endpoint are found by reflection.
+5. **Do not register anything.** The handler and endpoint are found automatically.
 6. **Test it** in `Event-Driven-Architecture.Tests/UnitTests/`: the handler's success and each problem result, as
    `SliceHandlerTests.cs` does, and the validator, as `EntityTests.cs` does.
 7. **Verify** with `dotnet build` (0 warnings) and `dotnet test`, or the `factory` MCP server's `verify_service`.

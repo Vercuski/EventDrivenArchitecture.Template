@@ -72,6 +72,16 @@
         "text": "Use the Software Factory's Vercuski.BuildingBlocks.* packages for the entity base class, correlation IDs, health check responses and version reporting, instead of code in the solution. Fixes then arrive as package updates."
       },
       "isVisible": true
+    },
+    {
+      "id": "SourceGenerators",
+      "name": {
+        "text": "Source generators and analyzers"
+      },
+      "description": {
+        "text": "Register the slices with code written at compile time by Vercuski.BuildingBlocks.Generators instead of assembly scanning at startup, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
+      },
+      "isVisible": true
     }
   ]
 }

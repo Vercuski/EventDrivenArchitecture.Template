@@ -66,8 +66,16 @@ fi
 if [[ " $* " == *" --shared-packages "* ]]; then
   grep -q 'Vercuski.BuildingBlocks.' Directory.Packages.props || fail "the shared packages are not used"
   [ ! -e "$NAME.Infrastructure/Correlation" ] || fail "code that the shared packages replace was generated"
-elif grep -rq 'Vercuski.BuildingBlocks' .; then
+elif grep -rqE 'BuildingBlocks\.(AspNetCore|Domain)' .; then
   fail "the shared packages are used without --shared-packages"
+fi
+
+# --source-generators: exactly the solutions generated with it use the generators and analyzers
+if [[ " $* " == *" --source-generators "* ]]; then
+  grep -q 'vbb_layers' .editorconfig || fail "the analyzers have no rules in .editorconfig"
+  [ "$(grep -l 'BuildingBlocks.Analyzers' ./*/*.csproj | wc -l)" = 3 ] || fail "the analyzers do not check three projects"
+elif grep -rqE 'BuildingBlocks\.(Analyzers|Generators)|vbb_' .; then
+  fail "the generators or analyzers are used without --source-generators"
 fi
 
 # --agents: the files name only files, types and skills that exist

@@ -133,6 +133,13 @@
       "displayName": "Shared packages",
       "description": "Use the Software Factory's Vercuski.BuildingBlocks.* packages for the entity base class, correlation IDs, health check responses and version reporting, instead of code in the solution. Fixes then arrive as package updates."
     },
+    "SourceGenerators": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Source generators and analyzers",
+      "description": "Register the slices with code written at compile time by Vercuski.BuildingBlocks.Generators instead of assembly scanning at startup, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
+    },
     "HttpPort": {
       "type": "generated",
       "generator": "port",
@@ -271,6 +278,12 @@
             "Event-Driven-Architecture.Infrastructure/Versioning/**",
             "Event-Driven-Architecture.Infrastructure/HealthChecks/HealthCheckConfiguration.cs"
           ]
+        },
+        {
+          "condition": "(!SourceGenerators)",
+          "exclude": [
+            ".claude/skills/fix-analyzer-findings/**"
+          ]
         }
       ]
     }
@@ -387,6 +400,30 @@
       ]
     },
     ".github/workflows/*.yml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
+    ".editorconfig": {
       "operations": [
         {
           "type": "conditional",

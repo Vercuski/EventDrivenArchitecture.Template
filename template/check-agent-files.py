@@ -31,7 +31,7 @@ for file, content in text.items():
     for reference in sorted(set(type_pattern.findall(content))):
         if reference != "SaveChangesAsync" and not re.search(rf"\b{reference}\b", code):
             errors.append(f"{file} names {reference}, which is not in the code")
-    for skill in sorted(set(re.findall(r"`(add-[a-z-]+)`", content)) - set(skills)):
+    for skill in sorted(set(re.findall(r"`((?:add|fix)-[a-z-]+)`", content)) - set(skills)):
         errors.append(f"{file} names the skill {skill}, which was not generated")
 
 for skill, file in skills.items():
@@ -41,12 +41,16 @@ for skill, file in skills.items():
 if claude.exists():
     if "\n@AGENTS.md\n" not in text[claude]:
         errors.append("CLAUDE.md does not import AGENTS.md")
-    for skill in sorted(set(skills) - set(re.findall(r"`(add-[a-z-]+)`", text[claude]))):
+    for skill in sorted(set(skills) - set(re.findall(r"`((?:add|fix)-[a-z-]+)`", text[claude]))):
         errors.append(f"CLAUDE.md does not name the skill {skill}")
     if not skills:
         errors.append("CLAUDE.md was generated without skills")
 elif skills:
     errors.append("skills were generated without CLAUDE.md")
+
+analyzers = "vbb_layers" in (root / ".editorconfig").read_text(encoding="utf-8")
+if analyzers != ("VBB1001" in text[files[0]]) or (not analyzers and "VBB" in "".join(text.values())):
+    errors.append("the agent files list the VBB rules without the analyzers, or the other way round")
 
 if errors:
     sys.exit("\n".join(errors))

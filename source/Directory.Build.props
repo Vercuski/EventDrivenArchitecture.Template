@@ -29,6 +29,7 @@
       dotnet test source/Event-Driven-Architecture.slnx -p:TemplateDatabase=PostgreSql
     TemplateDatabase: SqlServer | PostgreSql | MySql      TemplateQueue: RabbitMQ | AzureServiceBus (for the AppHost)
     TemplateSharedPackages: false | true (true uses the Vercuski.BuildingBlocks.* packages)
+    TemplateSourceGenerators: false | true (true registers the slices at compile time and turns on the analyzers)
     TemplateAspire: true | false (the AppHost and ServiceDefaults always build; this sets whether the service uses them)
   -->
   <PropertyGroup>
@@ -37,6 +38,7 @@
     <DefineConstants>$(DefineConstants);Has$(TemplateDatabase);Has$(TemplateQueue)</DefineConstants>
     <DefineConstants Condition="'$(TemplateAspire)' != 'false'">$(DefineConstants);IncludeAspire</DefineConstants>
     <DefineConstants Condition="'$(TemplateSharedPackages)' == 'true'">$(DefineConstants);SharedPackages</DefineConstants>
+    <DefineConstants Condition="'$(TemplateSourceGenerators)' == 'true'">$(DefineConstants);SourceGenerators</DefineConstants>
   </PropertyGroup>
   <!--#endif -->
 </Project>
