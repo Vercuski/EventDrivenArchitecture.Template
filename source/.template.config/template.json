@@ -102,6 +102,30 @@
       "displayName": "CodeQL",
       "description": "Run the CodeQL scan in the generated pipeline (with --ci github). Private repositories need GitHub Advanced Security for it."
     },
+    "agents": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "none",
+      "displayName": "Coding agent files",
+      "description": "Add instructions for AI coding agents: the solution's layers, the rules for events, commands and definition of done, and the Software Factory's MCP server.",
+      "choices": [
+        {
+          "choice": "none",
+          "displayName": "None",
+          "description": "No agent files."
+        },
+        {
+          "choice": "generic",
+          "displayName": "Any agent",
+          "description": "AGENTS.md, read by most coding agents, and .mcp.json, which starts the Software Factory's MCP server."
+        },
+        {
+          "choice": "claude",
+          "displayName": "Claude Code",
+          "description": "The generic files, plus CLAUDE.md and Claude Code skills for adding slices, events and migrations."
+        }
+      ]
+    },
     "HttpPort": {
       "type": "generated",
       "generator": "port",
@@ -216,6 +240,20 @@
           "exclude": [
             ".github/**",
             "deploy/**"
+          ]
+        },
+        {
+          "condition": "(agents == \"none\")",
+          "exclude": [
+            "AGENTS.md",
+            ".mcp.json"
+          ]
+        },
+        {
+          "condition": "(agents != \"claude\")",
+          "exclude": [
+            "CLAUDE.md",
+            ".claude/**"
           ]
         }
       ]

@@ -2,7 +2,8 @@
 # Generates a solution from the installed template and checks that:
 #   1. no template directives are left in it
 #   2. neither the template's own name nor its author's is left in it
-#   3. its JSON files parse, Docker Compose accepts its compose files, and actionlint its pipeline (--ci github)
+#   3. its JSON files parse, Docker Compose accepts its compose files, and actionlint its pipeline (--ci github);
+#      its agent files (--agents) name only what exists
 #   4. it builds without warnings
 #   5. its tests pass (needs Docker; SKIP_DOCKER_TESTS=1 runs only the fast ones)
 #
@@ -11,6 +12,7 @@
 # Install the template first: dotnet new install <repository>/source (or the packed .nupkg)
 set -euo pipefail
 
+TEMPLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CASE="$1"; shift
 WORK="${VERIFY_WORK_DIR:-${TMPDIR:-/tmp}/eda-verify}/$CASE"
 NAME="${VERIFY_NAME:-Acme.Verify}"
@@ -28,8 +30,8 @@ if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|els
 fi
 
 # 2. names
-# (The pipeline of --ci github calls the factory's workflows.)
-if grep -rniE 'event[-_ ]?driven[-_ ]?architecture|vercuski' . | sed 's#Vercuski/SoftwareFactory##g' | grep -iE 'event[-_ ]?driven[-_ ]?architecture|vercuski' ; then
+# (The pipeline of --ci github calls the factory's workflows, and --agents sets up its MCP server.)
+if grep -rniE 'event[-_ ]?driven[-_ ]?architecture|vercuski' . | sed -E 's#Vercuski(/SoftwareFactory|\.Factory\.Mcp)##g' | grep -iE 'event[-_ ]?driven[-_ ]?architecture|vercuski' ; then
   fail "the template's name or author is left in the output"
 fi
 
@@ -58,6 +60,14 @@ if [ -f .github/workflows/pipeline.yml ]; then
   summary="; pipeline pins $(head -1 <<<"$refs" | sed 's/.*@//'), CodeQL $codeql"
 elif [ -e deploy ] || [ -e .github ]; then
   fail "pipeline files were generated without --ci github"
+fi
+
+# --agents: the files name only files, types and skills that exist
+if [ -f AGENTS.md ]; then
+  agents=$(python3 "$TEMPLATE_DIR/check-agent-files.py" "$NAME") || fail "the agent files are wrong"
+  summary="$summary; $agents"
+elif [ -e CLAUDE.md ] || [ -e .claude ] || [ -e .mcp.json ]; then
+  fail "agent files were generated without AGENTS.md"
 fi
 
 # 4. build
