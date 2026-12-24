@@ -17,6 +17,7 @@ dotnet new eda -n MyCompany.Orders
 | Aspire (`--aspire`) | `true`, `false` | `false` |
 | CI/CD (`--ci`) | `none`, `github` | `none` |
 | CodeQL (`--codeql`), with `--ci github` | `true`, `false` | `true` |
+| Coding agent files (`--agents`) | `none`, `generic`, `claude` | `none` |
 
 The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
 without changing code. The database option leaves the other engines out. On MySQL, the database's name may contain only
@@ -64,6 +65,7 @@ Start the database and queue, create the tables, and run the service:
 ```bash
 docker compose up --detach --wait
 dotnet tool install --global dotnet-ef
+dotnet restore
 dotnet ef migrations add Initial -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api -o Persistence/Migrations
 dotnet ef database update -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api
 dotnet run --project MyCompany.Orders.Api --launch-profile http
@@ -179,6 +181,15 @@ RabbitMQ. With `--queue AzureServiceBus` it uses your own namespace instead of R
 healthy is rolled back. `deploy/README.md` lists the secrets and the setup.
 
 CodeQL needs GitHub Advanced Security on a private repository. Use `--codeql false` without it.
+
+## Work with coding agents
+
+`--agents` adds instructions that match the options you chose:
+
+- `generic` adds `AGENTS.md`, which most coding agents read, with the layers, the rules for events, the commands and the
+  definition of done. It also adds `.mcp.json`, which starts the
+  [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s MCP server, so an agent can build and test the service.
+- `claude` also adds `CLAUDE.md` and skills for Claude Code: `add-feature-slice`, `add-event` and `add-ef-migration`.
 
 ## Work on the template
 
