@@ -1,7 +1,7 @@
 using System.Reflection;
 using Event_Driven_Architecture.Api.Common;
 using Event_Driven_Architecture.Contracts.Orders;
-using Event_Driven_Architecture.Domain.Abstractions;
+using Event_Driven_Architecture.Domain.Entities;
 using Event_Driven_Architecture.Infrastructure.Messaging;
 
 namespace Event_Driven_Architecture.Tests.ArchitectureTests;
@@ -10,12 +10,12 @@ namespace Event_Driven_Architecture.Tests.ArchitectureTests;
 internal static class Layers
 {
     public static readonly Assembly Contracts = typeof(OrderPlaced).Assembly;
-    public static readonly Assembly Domain = typeof(Entity).Assembly;
+    public static readonly Assembly Domain = typeof(Order).Assembly;
     public static readonly Assembly Infrastructure = typeof(IQueueProvider).Assembly;
     public static readonly Assembly Api = typeof(IEndpoint).Assembly;
 
     public static readonly string ContractsNamespace = RootNamespace(typeof(OrderPlaced));
-    public static readonly string DomainNamespace = RootNamespace(typeof(Entity));
+    public static readonly string DomainNamespace = RootNamespace(typeof(Order));
     public static readonly string InfrastructureNamespace = RootNamespace(typeof(IQueueProvider));
     public static readonly string ApiNamespace = RootNamespace(typeof(IEndpoint));
     public static readonly string FeaturesNamespace = ApiNamespace + ".Features";

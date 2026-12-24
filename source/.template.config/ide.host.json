@@ -62,6 +62,16 @@
         "text": "Add instructions for AI coding agents: the solution's layers, the rules for events, commands and definition of done, and the Software Factory's MCP server."
       },
       "isVisible": true
+    },
+    {
+      "id": "SharedPackages",
+      "name": {
+        "text": "Shared packages"
+      },
+      "description": {
+        "text": "Use the Software Factory's Vercuski.BuildingBlocks.* packages for the entity base class, correlation IDs, health check responses and version reporting, instead of code in the solution. Fixes then arrive as package updates."
+      },
+      "isVisible": true
     }
   ]
 }

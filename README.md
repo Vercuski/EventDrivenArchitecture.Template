@@ -18,6 +18,7 @@ dotnet new eda -n MyCompany.Orders
 | CI/CD (`--ci`) | `none`, `github` | `none` |
 | CodeQL (`--codeql`), with `--ci github` | `true`, `false` | `true` |
 | Coding agent files (`--agents`) | `none`, `generic`, `claude` | `none` |
+| Shared packages (`--shared-packages`) | `true`, `false` | `false` |
 
 The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
 without changing code. The database option leaves the other engines out. On MySQL, the database's name may contain only
@@ -182,6 +183,13 @@ healthy is rolled back. `deploy/README.md` lists the secrets and the setup.
 
 CodeQL needs GitHub Advanced Security on a private repository. Use `--codeql false` without it.
 
+## Use the shared packages
+
+By default the solution contains all of its code. With `--shared-packages`, the entity base class, correlation IDs, health
+check responses and version reporting come from the Software Factory's
+[`Vercuski.BuildingBlocks.*`](https://www.nuget.org/packages?q=Vercuski.BuildingBlocks) packages instead. Fixes to them
+then arrive as package updates. The messaging code always stays in the solution, so you can change it.
+
 ## Work with coding agents
 
 `--agents` adds instructions that match the options you chose:
@@ -194,7 +202,7 @@ CodeQL needs GitHub Advanced Security on a private repository. Use `--codeql fal
 ## Work on the template
 
 `source/` is the template and also a working solution, so you can open, run and test it as it is. It uses SQL Server
-unless you pass `-p:TemplateDatabase=PostgreSql` or `MySql`. In `appsettings*.json` and `compose.yaml`, lines that start
+unless you pass `-p:TemplateDatabase=PostgreSql` or `MySql`; `source/Directory.Build.props` lists the other options. In `appsettings*.json` and `compose.yaml`, lines that start
 with `//~` or `#~` belong to an option that is not the default.
 
 To check a generated solution:

@@ -1,11 +1,19 @@
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.Domain;
+#else
 using Event_Driven_Architecture.Domain.Abstractions;
+#endif
 
 namespace Event_Driven_Architecture.Domain.Entities;
 
 /// <summary>
 /// Example entity: stock set aside for an order. An order has at most one reservation.
 /// </summary>
+#if (SharedPackages)
+public sealed class StockReservation : Entity<Guid>
+#else
 public sealed class StockReservation : Entity
+#endif
 {
     /// <summary>Used by EF Core to load rows. Application code uses <see cref="Create"/>.</summary>
     private StockReservation()

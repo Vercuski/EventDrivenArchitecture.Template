@@ -1,6 +1,10 @@
 using System.Collections.Concurrent;
 using Event_Driven_Architecture.Domain.Messaging;
+#if (SharedPackages)
+using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+#else
 using Event_Driven_Architecture.Infrastructure.Correlation;
+#endif
 
 namespace Event_Driven_Architecture.Tests.Support;
 

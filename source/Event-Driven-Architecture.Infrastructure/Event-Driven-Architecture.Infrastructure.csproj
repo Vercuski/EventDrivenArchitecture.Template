@@ -24,6 +24,12 @@
     <!--#endif -->
   </ItemGroup>
 
+  <!--#if (SharedPackages) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.AspNetCore" />
+  </ItemGroup>
+
+  <!--#endif -->
   <!-- One package per queue provider in Messaging/Providers. Remove the ones you don't use. -->
   <ItemGroup>
     <PackageReference Include="WolverineFx.AzureServiceBus" />
