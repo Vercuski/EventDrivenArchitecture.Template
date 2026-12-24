@@ -1,0 +1,89 @@
+# Packs the `dotnet new` template, then generates a solution for each case and checks it: see template/verify-template.sh.
+# Nothing is published.
+name: Template
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # MinVer versions the package from git tags, so it needs the full history.
+      - name: Checkout (full history)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Pack
+        run: dotnet pack template/Vercuski.EventDriven.Templates.csproj --configuration Release --output artifacts
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: template-package
+          path: artifacts/*.nupkg
+
+  verify:
+    name: Generate (${{ matrix.case }})
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # Every database, and every queue. The generated tests run on both queues whatever --queue is.
+      matrix:
+        include:
+          - { case: defaults, name: Acme.Verify, options: '' }
+          - { case: postgresql-azureservicebus, name: Acme.Verify, options: '--database PostgreSql --queue AzureServiceBus' }
+          # A name that is not a valid namespace.
+          - { case: mysql, name: My-Shop, options: '--database MySql' }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: template-package
+          path: artifacts
+
+      # Docker Hub's anonymous pull limit can fail a run, so pull through Google's public mirror first.
+      - name: Use mirror.gcr.io for Docker Hub pulls
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" | sudo tee "$config" >/dev/null
+          sudo systemctl restart docker
+
+      - name: Install the template
+        run: dotnet new install artifacts/*.nupkg
+
+      - name: Generate and check
+        env:
+          VERIFY_NAME: ${{ matrix.name }}
+        run: template/verify-template.sh ${{ matrix.case }} ${{ matrix.options }}

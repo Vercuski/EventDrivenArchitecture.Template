@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NetArchTest.eNhancedEdition" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="NUnit3TestAdapter" />
+    <!--#if (HasSqlServer) -->
+    <PackageReference Include="Testcontainers.MsSql" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageReference Include="Testcontainers.MySql" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <!--#endif -->
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Testcontainers.ServiceBus" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Event-Driven-Architecture.Api\Event-Driven-Architecture.Api.csproj" />
+    <ProjectReference Include="..\Event-Driven-Architecture.Contracts\Event-Driven-Architecture.Contracts.csproj" />
+    <ProjectReference Include="..\Event-Driven-Architecture.Domain\Event-Driven-Architecture.Domain.csproj" />
+    <ProjectReference Include="..\Event-Driven-Architecture.Infrastructure\Event-Driven-Architecture.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

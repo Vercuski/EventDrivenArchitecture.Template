@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The events this service publishes. Other services can reference this project as a NuGet package, so it
+    depends on nothing. Pack it with `dotnet pack`.
+  -->
+  <PropertyGroup>
+    <Description>Events published by Event-Driven-Architecture.</Description>
+  </PropertyGroup>
+
+</Project>

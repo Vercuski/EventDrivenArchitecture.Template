@@ -1,9 +1,22 @@
 # Event-Driven Architecture Template
 
-A .NET 11 service that publishes and handles events through a queue you can swap: **RabbitMQ** by default, or
-**Azure Service Bus**. Your code never sees which one it is.
+A `dotnet new` template for a .NET 11 service that publishes and handles events through a queue you can swap:
+**RabbitMQ** by default, or **Azure Service Bus**. Your code never sees which one it is.
 
-> **Status:** this is the working solution that the `dotnet new` template will be made from. It is not on nuget.org yet.
+> **Status:** not on nuget.org yet. Until then, install it from a clone of this repository: `dotnet new install ./source`
+
+```bash
+dotnet new install Vercuski.EventDriven.Templates
+dotnet new eda -n MyCompany.Orders
+```
+
+| Option | Choices | Default |
+|--------|---------|---------|
+| Queue (`--queue`, `-q`) | `RabbitMQ`, `AzureServiceBus` | `RabbitMQ` |
+| Database (`--database`, `-db`) | `SqlServer`, `PostgreSql`, `MySql` | `SqlServer` |
+
+The queue option sets what the service is configured for. The solution contains both providers, so you can switch later
+without changing code. The database option leaves the other engines out.
 
 ## What it does
 
@@ -20,48 +33,54 @@ One service plays both sides here. Because the steps share only events, you can 
 without changing `Orders`.
 
 ```
-source/
-├─ EventDrivenArchitecture.Contracts/       The events. No dependencies, so other services can reference it.
-├─ EventDrivenArchitecture.Domain/          Entities, and the messaging interfaces your code uses.
-├─ EventDrivenArchitecture.Infrastructure/  Database, outbox, queue providers, health checks, correlation IDs.
-├─ EventDrivenArchitecture.Api/             The feature slices (Features/<Feature>/<UseCase>.cs) and the host.
-└─ EventDrivenArchitecture.Tests/           Architecture, unit and order flow tests.
+MyCompany.Orders/
+├─ MyCompany.Orders.Contracts/       The events. No dependencies, so other services can reference it.
+├─ MyCompany.Orders.Domain/          Entities, and the messaging interfaces your code uses.
+├─ MyCompany.Orders.Infrastructure/  Database, outbox, queue providers, health checks, correlation IDs.
+├─ MyCompany.Orders.Api/             The feature slices (Features/<Feature>/<UseCase>.cs) and the host.
+├─ MyCompany.Orders.Tests/           Architecture, unit and order flow tests.
+└─ compose.yaml                      The database and queue for local development.
 ```
 
 ## Run it
 
-You need the .NET 11 SDK and Docker. In `source/`, choose a password for the local database (at least 8 characters,
-with upper case, lower case and digits), then start the database and RabbitMQ:
+You need the .NET 11 SDK and Docker. In the solution's folder, choose a password for the local database (for SQL Server
+at least 8 characters, with upper case, lower case and digits), and put it in the connection string from
+`appsettings.json`. For SQL Server:
 
 ```bash
-export SQL_PASSWORD='<password>'
-export ConnectionStrings__Database="Server=localhost;Database=EventDrivenArchitecture;User ID=sa;Password=$SQL_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+export DB_PASSWORD='<password>'
+export ConnectionStrings__Database="Server=localhost;Database=Orders;User ID=sa;Password=$DB_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+```
+
+In PowerShell, set the same two variables with `$env:DB_PASSWORD = '...'` and `$env:ConnectionStrings__Database = "..."`.
+
+Start the database and queue, create the tables, and run the service:
+
+```bash
 docker compose up --detach --wait
-```
-
-In PowerShell, set the same two variables with `$env:SQL_PASSWORD = '...'` and `$env:ConnectionStrings__Database = "..."`.
-
-Create the tables, then run the service:
-
-```bash
 dotnet tool install --global dotnet-ef
-dotnet ef migrations add Initial -p EventDrivenArchitecture.Infrastructure -s EventDrivenArchitecture.Api -o Persistence/Migrations
-dotnet ef database update -p EventDrivenArchitecture.Infrastructure -s EventDrivenArchitecture.Api
-dotnet run --project EventDrivenArchitecture.Api --launch-profile http
+dotnet ef migrations add Initial -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api -o Persistence/Migrations
+dotnet ef database update -p MyCompany.Orders.Infrastructure -s MyCompany.Orders.Api
+dotnet run --project MyCompany.Orders.Api --launch-profile http
 ```
 
-Open http://localhost:5210/scalar, place an order, and get it again: its status is `Confirmed`. RabbitMQ's own page is
-at http://localhost:15672 (`guest` / `guest`).
+Open the address it prints, followed by `/scalar`. Place an order, and get it again: its status is `Confirmed`.
+RabbitMQ's own page is at http://localhost:15672 (`guest` / `guest`).
+
+With `--queue AzureServiceBus`, `compose.yaml` runs Microsoft's
+[emulator](https://github.com/Azure/azure-service-bus-emulator-installer/blob/main/EMULATOR_EULA.txt), whose license you
+accept by starting it.
 
 ## What you can rely on
 
-The order flow tests check each of these on both queue providers, with a real queue and SQL Server.
+The order flow tests check each of these on both queue providers, with a real queue and database.
 
 - **No lost events.** An event is saved in the same transaction as your data (the outbox) and sent afterwards. If the
   queue is down, requests still succeed and the events follow when it is back.
 - **Repeated messages are ignored.** The service remembers the messages it has handled (the inbox).
 - **Failures are retried**, with the waits in `Messaging:RetryDelays`. After the last one the event becomes a *dead
-  letter*, in the table `messaging.wolverine_dead_letters`. Fix the cause, set `replayable = 1` on the row, and the
+  letter*, in the table `wolverine_dead_letters` (in the `messaging` schema, or on MySQL next to your own tables). Fix the cause, set `replayable` to true on the row, and the
   service handles the event again.
 - **One correlation ID** follows a request through every event it causes, and is on every log entry.
 
@@ -113,14 +132,27 @@ A service has one handler per event, and a second one stops it at startup. For a
 ```bash
 dotnet test                                   # everything; needs Docker
 dotnet test --filter TestCategory!=Docker     # only the fast tests
-docker build . -f EventDrivenArchitecture.Api/Dockerfile -t eventdrivenarchitecture-api
+docker build . -f MyCompany.Orders.Api/Dockerfile -t orders-api
 ```
 
-The tests accept the license of Microsoft's [Azure Service Bus emulator](https://github.com/Azure/azure-service-bus-emulator-installer/blob/main/EMULATOR_EULA.txt).
-The first run downloads about 3 GB of images.
+The tests run on both queues, so they also start the Azure Service Bus emulator and accept its license. The first run
+downloads about 3 GB of images.
 
 The version comes from git tags such as `v1.0.0`, through [MinVer](https://github.com/adamralph/minver).
 
+## Work on the template
+
+`source/` is the template and also a working solution, so you can open, run and test it as it is. It uses SQL Server
+unless you pass `-p:TemplateDatabase=PostgreSql` or `MySql`. In `appsettings*.json` and `compose.yaml`, lines that start
+with `//~` or `#~` belong to an option that is not the default.
+
+To check a generated solution:
+
+```bash
+dotnet new install ./source --force
+template/verify-template.sh postgresql --database PostgreSql
+```
+
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Vercuski/EventDrivenArchitecture.Template/blob/main/LICENSE)

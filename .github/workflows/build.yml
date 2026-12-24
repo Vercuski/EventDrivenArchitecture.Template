@@ -1,4 +1,5 @@
-# Builds the solution, runs every test and builds the container image. The version comes from git tags by MinVer
+# Builds and tests the template's source on SQL Server, and builds the container image. template.yml does the same for
+# the solutions it generates, on the other databases too. The version comes from git tags by MinVer
 # (see source/Directory.Build.props). Images are built but not pushed.
 name: Build
 
@@ -38,7 +39,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Build
-        run: dotnet build source/EventDrivenArchitecture.slnx --configuration Release
+        run: dotnet build source/Event-Driven-Architecture.slnx --configuration Release
 
       # Docker Hub's anonymous pull limit can fail a run, so pull through Google's public mirror first.
       - name: Use mirror.gcr.io for Docker Hub pulls
@@ -50,12 +51,12 @@ jobs:
 
       # Includes the order flow tests, which start RabbitMQ, the Azure Service Bus emulator and SQL Server.
       - name: Test
-        run: dotnet test source/EventDrivenArchitecture.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+        run: dotnet test source/Event-Driven-Architecture.slnx --configuration Release --no-build --logger "console;verbosity=normal"
 
       - name: Read calculated version
         id: version
         run: |
-          version=$(dotnet msbuild source/EventDrivenArchitecture.Domain/EventDrivenArchitecture.Domain.csproj -t:MinVer -getProperty:Version -p:Configuration=Release)
+          version=$(dotnet msbuild source/Event-Driven-Architecture.Domain/Event-Driven-Architecture.Domain.csproj -t:MinVer -getProperty:Version -p:Configuration=Release)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "### Version \`$version\`" >> "$GITHUB_STEP_SUMMARY"
 
@@ -72,6 +73,6 @@ jobs:
       - name: Build image
         run: >
           docker build source
-          --file source/EventDrivenArchitecture.Api/Dockerfile
+          --file source/Event-Driven-Architecture.Api/Dockerfile
           --build-arg APP_VERSION=${{ needs.build.outputs.version }}
-          --tag eventdrivenarchitecture-api:${{ needs.build.outputs.version }}
+          --tag event-driven-architecture-api:${{ needs.build.outputs.version }}

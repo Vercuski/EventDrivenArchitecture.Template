@@ -13,14 +13,30 @@
   </ItemGroup>
   <ItemGroup Label="Data access">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <!--#if (HasSqlServer) -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="11.0.1" />
+    <!--#endif -->
   </ItemGroup>
   <!-- Keep every WolverineFx package on the same version. -->
   <ItemGroup Label="Messaging">
     <PackageVersion Include="WolverineFx.AzureServiceBus" Version="7.4.2" />
     <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.4.2" />
     <PackageVersion Include="WolverineFx.RabbitMQ" Version="7.4.2" />
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="WolverineFx.MySql" Version="7.4.2" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="WolverineFx.Postgresql" Version="7.4.2" />
+    <!--#endif -->
+    <!--#if (HasSqlServer) -->
     <PackageVersion Include="WolverineFx.SqlServer" Version="7.4.2" />
+    <!--#endif -->
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
@@ -31,7 +47,15 @@
     <PackageVersion Include="NUnit" Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
+    <!--#if (HasSqlServer) -->
     <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="Testcontainers.MySql" Version="4.17.0" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <!--#endif -->
     <PackageVersion Include="Testcontainers.RabbitMq" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.ServiceBus" Version="4.17.0" />
   </ItemGroup>
