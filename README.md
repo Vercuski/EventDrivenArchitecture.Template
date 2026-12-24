@@ -3,8 +3,6 @@
 A `dotnet new` template for a .NET 11 service that publishes and handles events through a queue you can swap:
 **RabbitMQ** by default, or **Azure Service Bus**. Your code never sees which one it is.
 
-> **Status:** not on nuget.org yet. Until then, install it from a clone of this repository: `dotnet new install ./source`
-
 ```bash
 dotnet new install Vercuski.EventDriven.Templates
 dotnet new eda -n MyCompany.Orders
@@ -227,6 +225,12 @@ template/smoke-aspire.sh postgresql --database PostgreSql      # starts it with 
 ```
 
 Checking `--ci github` needs [actionlint](https://github.com/rhysd/actionlint).
+
+The package's version comes from git tags. To release it:
+
+1. Push a tag such as `v1.0.0` on `main`.
+2. When the *Template* workflow of that tag is green, download its `template-package` artifact.
+3. Upload the `.nupkg` from it to [nuget.org](https://www.nuget.org/packages/manage/upload).
 
 ## License
 
