@@ -1,0 +1,7 @@
+<Solution>
+  <Project DefaultStartup="true" Path="EventDrivenArchitecture.Api/EventDrivenArchitecture.Api.csproj" />
+  <Project Path="EventDrivenArchitecture.Contracts/EventDrivenArchitecture.Contracts.csproj" />
+  <Project Path="EventDrivenArchitecture.Domain/EventDrivenArchitecture.Domain.csproj" />
+  <Project Path="EventDrivenArchitecture.Infrastructure/EventDrivenArchitecture.Infrastructure.csproj" />
+  <Project Path="EventDrivenArchitecture.Tests/EventDrivenArchitecture.Tests.csproj" />
+</Solution>

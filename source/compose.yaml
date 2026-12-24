@@ -1,0 +1,22 @@
+# The database and queue for local development:
+#   SQL_PASSWORD='<a strong password>' docker compose up --detach --wait
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD to at least 8 characters, with upper case, lower case and digits}
+    ports: ["127.0.0.1:1433:1433"]
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1"
+      interval: 5s
+      retries: 20
+
+  queue:
+    image: rabbitmq:4-management-alpine
+    # The management page is at http://localhost:15672 (guest / guest).
+    ports: ["127.0.0.1:5672:5672", "127.0.0.1:15672:15672"]
+    healthcheck:
+      test: rabbitmq-diagnostics --quiet check_port_connectivity
+      interval: 5s
+      retries: 20

@@ -1,0 +1,77 @@
+# Builds the solution, runs every test and builds the container image. The version comes from git tags by MinVer
+# (see source/Directory.Build.props). Images are built but not pushed.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # MinVer needs the tags and commit history.
+      - name: Checkout (full history)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        run: dotnet build source/EventDrivenArchitecture.slnx --configuration Release
+
+      # Docker Hub's anonymous pull limit can fail a run, so pull through Google's public mirror first.
+      - name: Use mirror.gcr.io for Docker Hub pulls
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" | sudo tee "$config" >/dev/null
+          sudo systemctl restart docker
+
+      # Includes the order flow tests, which start RabbitMQ, the Azure Service Bus emulator and SQL Server.
+      - name: Test
+        run: dotnet test source/EventDrivenArchitecture.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Read calculated version
+        id: version
+        run: |
+          version=$(dotnet msbuild source/EventDrivenArchitecture.Domain/EventDrivenArchitecture.Domain.csproj -t:MinVer -getProperty:Version -p:Configuration=Release)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "### Version \`$version\`" >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The Docker build context has no .git, so the version calculated above is passed in.
+      - name: Build image
+        run: >
+          docker build source
+          --file source/EventDrivenArchitecture.Api/Dockerfile
+          --build-arg APP_VERSION=${{ needs.build.outputs.version }}
+          --tag eventdrivenarchitecture-api:${{ needs.build.outputs.version }}
