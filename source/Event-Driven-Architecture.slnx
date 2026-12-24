@@ -1,7 +1,13 @@
 <Solution>
+  <!--#if (IncludeAspire) -->
+  <Project Path="Event-Driven-Architecture.AppHost/Event-Driven-Architecture.AppHost.csproj" />
+  <!--#endif -->
   <Project DefaultStartup="true" Path="Event-Driven-Architecture.Api/Event-Driven-Architecture.Api.csproj" />
   <Project Path="Event-Driven-Architecture.Contracts/Event-Driven-Architecture.Contracts.csproj" />
   <Project Path="Event-Driven-Architecture.Domain/Event-Driven-Architecture.Domain.csproj" />
   <Project Path="Event-Driven-Architecture.Infrastructure/Event-Driven-Architecture.Infrastructure.csproj" />
+  <!--#if (IncludeAspire) -->
+  <Project Path="Event-Driven-Architecture.ServiceDefaults/Event-Driven-Architecture.ServiceDefaults.csproj" />
+  <!--#endif -->
   <Project Path="Event-Driven-Architecture.Tests/Event-Driven-Architecture.Tests.csproj" />
 </Solution>

@@ -5,11 +5,18 @@ using System.Text.Json.Serialization;
 using Event_Driven_Architecture.Api;
 using Event_Driven_Architecture.Api.Common;
 using Event_Driven_Architecture.Infrastructure;
+#if (IncludeAspire)
+using Event_Driven_Architecture.ServiceDefaults;
+#endif
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddInfrastructureRegistration(EventCatalogRegistration.CreateEventCatalog(), typeof(Program).Assembly);
+#if (IncludeAspire)
+// After AddInfrastructureRegistration(), which clears the logging providers registered before it.
+builder.AddServiceDefaults();
+#endif
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOpenApi();

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- For local development only; the service is deployed on its own. -->
+    <IsPublishable>false</IsPublishable>
+    <!-- Aspire keeps the generated database password here, so it still matches the data volume on the next run. -->
+    <UserSecretsId>bdda35a7-3e7c-4e22-91a1-b218dd5e46ae</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <!--#if (HasAzureServiceBus) -->
+    <PackageReference Include="Aspire.Hosting.Azure.ServiceBus" />
+    <!--#endif -->
+    <!--#if (!HasAzureServiceBus) -->
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" />
+    <!--#endif -->
+    <!--#if (HasSqlServer) -->
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <!--#endif -->
+    <!--#if (HasMySql) -->
+    <PackageReference Include="Aspire.Hosting.MySql" />
+    <!--#endif -->
+    <!-- Patched versions of packages that Aspire uses: GHSA-r5w3-c3gf-w53h and GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="YamlDotNet" />
+    <!--#if (HasSqlServer || HasAzureServiceBus) -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <!--#endif -->
+  </ItemGroup>
+
+</Project>

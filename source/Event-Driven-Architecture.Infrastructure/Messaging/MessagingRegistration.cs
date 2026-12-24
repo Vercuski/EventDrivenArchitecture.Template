@@ -76,6 +76,9 @@ internal static class MessagingRegistration
             options.Policies.UseDurableInboxOnAllListeners();
             options.AutoBuildMessageStorageOnStartup = settings.AutoProvision ? AutoCreate.CreateOrUpdate : AutoCreate.None;
 
+            // A trace of this background check every few seconds would hide the events.
+            options.Durability.NodeAssignmentHealthCheckTracingEnabled = false;
+
             // Events always go through the queue, also when this service handles them itself.
             options.Policies.DisableConventionalLocalRouting();
             options.Discovery.DisableConventionalDiscovery();

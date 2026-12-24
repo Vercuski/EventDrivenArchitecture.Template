@@ -4,6 +4,10 @@ using System.Text.Json;
 using Event_Driven_Architecture.Contracts.Inventory;
 using Event_Driven_Architecture.Contracts.Orders;
 using Event_Driven_Architecture.Tests.Support;
+#if (IncludeAspire)
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+#endif
 
 namespace Event_Driven_Architecture.Tests.FlowTests;
 
@@ -126,6 +130,17 @@ public sealed class OrderFlowTests(string provider)
         await WaitForStatusAsync(order, "Confirmed", TimeSpan.FromSeconds(90));
     }
 
+#if (IncludeAspire)
+    [Test]
+    public void Logs_Should_GoToTheConsoleAndOpenTelemetry()
+    {
+        // Fails when AddServiceDefaults() runs before AddInfrastructureRegistration(), which clears the logging providers.
+        var providers = _service.Services.GetServices<ILoggerProvider>().Select(logger => logger.GetType().Name);
+
+        Assert.That(providers, Is.SupersetOf(new[] { "ConsoleLoggerProvider", "OpenTelemetryLoggerProvider" }));
+    }
+
+#endif
     private async Task<Guid> PlaceOrderAsync(string? correlationId = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/orders") { Content = JsonContent.Create(new { sku = "SKU-1", quantity = 2 }) };

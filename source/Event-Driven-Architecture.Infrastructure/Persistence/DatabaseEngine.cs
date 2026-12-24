@@ -57,11 +57,20 @@ internal static class DatabaseEngine
     /// <summary>Gets the schema that holds the outbox, inbox and dead letter tables.</summary>
     /// <param name="connectionString">The database to connect to.</param>
     /// <returns>The name of the schema.</returns>
+#if (HasMySql)
+    /// <exception cref="InvalidOperationException">The name of the database needs quotes.</exception>
+#endif
     public static string GetMessagingSchema(string connectionString)
     {
 #if (HasMySql)
         // In MySQL a schema is a database, so the tables go next to the service's own.
-        return new MySqlConnectionStringBuilder(connectionString).Database;
+        var database = new MySqlConnectionStringBuilder(connectionString).Database;
+
+        // Wolverine 7.4 leaves the name unquoted in some of its SQL, which fails with an unclear syntax error.
+        return database.Length > 0 && database.All(character => char.IsAsciiLetterOrDigit(character) || character == '_')
+            ? database
+            : throw new InvalidOperationException(
+                $"The database name '{database}' is not supported. Use only letters, digits and underscores.");
 #else
         _ = connectionString;
         return "messaging";

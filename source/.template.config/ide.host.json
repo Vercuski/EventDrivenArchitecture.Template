@@ -22,6 +22,16 @@
         "text": "The database that holds the service's data and its outbox. Only that engine's packages are referenced."
       },
       "isVisible": true
+    },
+    {
+      "id": "IncludeAspire",
+      "name": {
+        "text": "Aspire"
+      },
+      "description": {
+        "text": "Include an Aspire AppHost, which starts the database, the queue and the service together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
+      },
+      "isVisible": true
     }
   ]
 }

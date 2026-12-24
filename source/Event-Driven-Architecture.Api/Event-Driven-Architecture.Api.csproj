@@ -19,6 +19,9 @@
     <ProjectReference Include="..\Event-Driven-Architecture.Contracts\Event-Driven-Architecture.Contracts.csproj" />
     <ProjectReference Include="..\Event-Driven-Architecture.Domain\Event-Driven-Architecture.Domain.csproj" />
     <ProjectReference Include="..\Event-Driven-Architecture.Infrastructure\Event-Driven-Architecture.Infrastructure.csproj" />
+    <!--#if (IncludeAspire) -->
+    <ProjectReference Include="..\Event-Driven-Architecture.ServiceDefaults\Event-Driven-Architecture.ServiceDefaults.csproj" />
+    <!--#endif -->
   </ItemGroup>
 
 </Project>
