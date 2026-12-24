@@ -131,12 +131,16 @@ finding go away. The `factory` MCP server's `explain_rule` tool explains each ru
 | Rule | What it checks |
 | --- | --- |
 | VBB0001 | `AddSlices`, which the source generator writes, has the wrong shape |
+| VBB0101 | A `[GenerateDispatch]` method has the wrong shape (not used in this service) |
+| VBB0102 | A dispatched request has no handler (not used in this service) |
+| VBB0103 | A dispatched request has more than one handler (not used in this service) |
 | VBB1001 | A layer depends on an outer layer |
 | VBB1002 | A layer uses a forbidden library, such as EF Core in the Domain or the messaging library in a slice |
 | VBB1003 | A feature uses another feature's types |
 | VBB1004 | An endpoint, handler or entity is not sealed |
 | VBB1005 | An endpoint or handler is outside `Features` |
 | VBB1006 | An endpoint, handler or validator lacks its suffix |
+| VBB1007 | A command or query handler does not take its port (not used in this service) |
 
 <!--#endif -->
 ## Testing expectations
