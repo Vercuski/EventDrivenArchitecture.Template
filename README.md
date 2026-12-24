@@ -228,9 +228,28 @@ Checking `--ci github` needs [actionlint](https://github.com/rhysd/actionlint).
 
 The package's version comes from git tags. To release it:
 
-1. Push a tag such as `v1.0.0` on `main`.
-2. When the *Template* workflow of that tag is green, download its `template-package` artifact.
-3. Upload the `.nupkg` from it to [nuget.org](https://www.nuget.org/packages/manage/upload).
+1. Add its notes to [Version history](#version-history), and merge them. nuget.org shows the README of the tagged commit.
+2. Push a tag such as `v1.0.0` on `main`.
+3. When the *Template* workflow of that tag is green, download its `template-package` artifact.
+4. Upload the `.nupkg` from it to [nuget.org](https://www.nuget.org/packages/manage/upload).
+
+## Version history
+
+### v1.0.0 (2026-12-24)
+
+The first release.
+
+- **The service** publishes and handles events in vertical slices. An outbox and inbox are on by default. See
+  [What you can rely on](#what-you-can-rely-on).
+- **`--queue`**: RabbitMQ or Azure Service Bus, behind interfaces that let you add another provider.
+- **`--database`**: SQL Server, PostgreSQL or MySQL, with EF Core.
+- **`--aspire`** starts the service, its database and its queue together for local development.
+- **`--ci github`** adds a pipeline that builds, scans and deploys the service, with CodeQL unless you pass
+  `--codeql false`.
+- **`--agents`** adds instructions and skills for coding agents.
+- **`--shared-packages`** and **`--source-generators`** use the Software Factory's `Vercuski.BuildingBlocks` packages.
+
+The queue code is tested against RabbitMQ and the Azure Service Bus emulator, not against a real Azure namespace.
 
 ## License
 
