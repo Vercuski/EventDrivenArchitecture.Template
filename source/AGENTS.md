@@ -179,3 +179,23 @@ secrets. Do not edit the pinned release in the pipeline's `uses:` lines as part 
 `.mcp.json` starts the Software Factory's MCP server (`dotnet tool exec Vercuski.Factory.Mcp`) on this folder. Its
 `verify_service` tool runs the build and all tests, and returns the compiler findings and failed tests in structured form.
 If the server is not available, run `dotnet build` and `dotnet test`.
+
+## Spec-driven development (optional)
+
+To plan larger features with [GitHub Spec Kit](https://github.com/github/spec-kit), install the
+[`specify` CLI](https://github.github.io/spec-kit/installation.html) (Python 3.11+) and add the Software Factory's preset
+for this style:
+
+```
+<!--#if (agents == "claude") -->
+specify init --here --force --script py --integration claude
+<!--#else -->
+specify init --here --force --script py --integration <agent>    # copilot, codex, cursor-agent, claude, ... or none
+<!--#endif -->
+specify preset add --from https://github.com/Vercuski/SoftwareFactory/releases/download/v1.3.0/factory-eda.zip
+```
+
+Then run `/speckit-constitution`. The preset's constitution adopts this file as the service's rules, so `AGENTS.md` stays
+the single source of truth. The `/speckit-*` commands run Spec Kit's scripts with `python3`, which needs PyYAML
+(`python3 -m pip install pyyaml`). On Windows, `python3` is often the Microsoft Store alias, which fails with "Python was
+not found" (exit code 9009).

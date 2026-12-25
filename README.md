@@ -210,6 +210,10 @@ Both come from the Software Factory's `Vercuski.BuildingBlocks.Analyzers` and `V
 - `claude` also adds `CLAUDE.md` and skills for Claude Code: `add-feature-slice`, `add-event` and `add-ef-migration`,
   and `fix-analyzer-findings` with `--source-generators`.
 
+`AGENTS.md` ends with an optional section for planning larger features with
+[GitHub Spec Kit](https://github.com/github/spec-kit) and the Software Factory's `factory-eda` preset. The template itself
+doesn't depend on Spec Kit.
+
 ## Work on the template
 
 `source/` is the template and also a working solution, so you can open, run and test it as it is. It uses SQL Server
@@ -234,6 +238,11 @@ The package's version comes from git tags. To release it:
 4. Upload the `.nupkg` from it to [nuget.org](https://www.nuget.org/packages/manage/upload).
 
 ## Version history
+
+### v1.0.1 (2026-12-25)
+
+- **`--agents`**: `AGENTS.md` ends with an optional *Spec-driven development* section, with the commands that set up
+  GitHub Spec Kit and the Software Factory's `factory-eda` preset. Nothing else in the generated solution changes.
 
 ### v1.0.0 (2026-12-24)
 
