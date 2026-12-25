@@ -22,7 +22,8 @@
     <PackageProjectUrl>https://github.com/Vercuski/EventDrivenArchitecture.Template</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Vercuski/EventDrivenArchitecture.Template</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <!-- The same icon Visual Studio shows in the New Project dialog (source/.template.config/ide.host.json). -->
+    <!-- The same icon Visual Studio shows in the New Project dialog (source/.template.config/ide.host.json).
+         It is template/icon.svg rendered at 128 x 128. -->
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
 

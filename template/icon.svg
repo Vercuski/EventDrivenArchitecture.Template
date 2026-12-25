@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Event-Driven Architecture Template">
+  <!-- Same tile as the sibling templates: dark rounded square, three-step color ramp, one amber accent. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12363A"/>
+      <stop offset="1" stop-color="#0A2226"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#tile)"/>
+  <!-- One event fans out from the queue to every subscriber. -->
+  <g fill="none" stroke="#3F9C93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 64H88"/>
+    <path d="M50 64H62Q71 64 71 55V40Q71 31 80 31H88"/>
+    <path d="M50 64H62Q71 64 71 73V88Q71 97 80 97H88"/>
+  </g>
+  <rect x="84" y="19" width="28" height="24" rx="5" fill="#1F8A80"/>
+  <rect x="84" y="52" width="28" height="24" rx="5" fill="#3DB8A9"/>
+  <rect x="84" y="85" width="28" height="24" rx="5" fill="#8FE3D6"/>
+  <!-- The event. -->
+  <circle cx="39" cy="64" r="25" fill="#FFAA33"/>
+  <path d="M43 46L27 67H37L34 82L51 60H41Z" fill="#0E2B2F"/>
+</svg>

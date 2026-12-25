@@ -239,6 +239,10 @@ The package's version comes from git tags. To release it:
 
 ## Version history
 
+### v1.0.2 (2026-12-25)
+
+- The template has its own icon on nuget.org and in Visual Studio. The generated solution does not change.
+
 ### v1.0.1 (2026-12-25)
 
 - **`--agents`**: `AGENTS.md` ends with an optional *Spec-driven development* section, with the commands that set up
